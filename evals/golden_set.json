@@ -1,0 +1,130 @@
+[
+  {
+    "query": "a mind-bending sci-fi like Primer or Memento",
+    "notes": "Anchor query — Primer and Memento should be excluded from results. Expect time-loop / puzzle-box sci-fi.",
+    "relevant": [
+      {"title": "Timecrimes", "score": 1.0},
+      {"title": "Synchronicity", "score": 1.0},
+      {"title": "Predestination", "score": 1.0},
+      {"title": "Coherence", "score": 0.8},
+      {"title": "Triangle", "score": 0.8},
+      {"title": "The Prestige", "score": 0.8},
+      {"title": "Donnie Darko", "score": 0.7},
+      {"title": "Inception", "score": 0.7},
+      {"title": "Eternal Sunshine of the Spotless Mind", "score": 0.5}
+    ]
+  },
+  {
+    "query": "Tom Hanks live action",
+    "notes": "Tests cast filter + Animation exclusion. Toy Story / Polar Express must NOT appear.",
+    "relevant": [
+      {"title": "Forrest Gump", "score": 1.0},
+      {"title": "Cast Away", "score": 1.0},
+      {"title": "Saving Private Ryan", "score": 1.0},
+      {"title": "Captain Phillips", "score": 1.0},
+      {"title": "Sully", "score": 1.0},
+      {"title": "Apollo 13", "score": 1.0},
+      {"title": "Catch Me If You Can", "score": 1.0},
+      {"title": "The Green Mile", "score": 1.0},
+      {"title": "Philadelphia", "score": 0.8},
+      {"title": "Big", "score": 0.8},
+      {"title": "Bridge of Spies", "score": 0.8},
+      {"title": "Road to Perdition", "score": 0.8},
+      {"title": "Saving Mr. Banks", "score": 0.8},
+      {"title": "A League of Their Own", "score": 0.8},
+      {"title": "The Terminal", "score": 0.7},
+      {"title": "That Thing You Do!", "score": 0.7},
+      {"title": "You've Got Mail", "score": 0.7},
+      {"title": "Charlie Wilson's War", "score": 0.7}
+    ]
+  },
+  {
+    "query": "a feel-good 90s romcom under 2 hours",
+    "notes": "Tests year range + genre + runtime filters together. All listed titles are confirmed <=120min in this dataset.",
+    "relevant": [
+      {"title": "You've Got Mail", "score": 1.0},
+      {"title": "Pretty Woman", "score": 1.0},
+      {"title": "Four Weddings and a Funeral", "score": 1.0},
+      {"title": "Groundhog Day", "score": 1.0},
+      {"title": "While You Were Sleeping", "score": 1.0},
+      {"title": "Sleepless in Seattle", "score": 1.0},
+      {"title": "My Best Friend's Wedding", "score": 1.0},
+      {"title": "10 Things I Hate About You", "score": 0.8},
+      {"title": "The Wedding Singer", "score": 0.8},
+      {"title": "Clueless", "score": 0.8},
+      {"title": "Sliding Doors", "score": 0.7},
+      {"title": "Singles", "score": 0.5},
+      {"title": "French Kiss", "score": 0.5}
+    ]
+  },
+  {
+    "query": "a French thriller from the 2000s",
+    "notes": "Tests language=fr + Thriller genre + year filters. All titles below are in the dataset and tagged French.",
+    "relevant": [
+      {"title": "Tell No One", "score": 1.0},
+      {"title": "The Beat That My Heart Skipped", "score": 1.0},
+      {"title": "Caché", "score": 1.0},
+      {"title": "Mesrine: Killer Instinct", "score": 1.0},
+      {"title": "Mesrine: Public Enemy #1", "score": 1.0},
+      {"title": "The Crimson Rivers", "score": 0.8},
+      {"title": "Read My Lips", "score": 0.8},
+      {"title": "Irreversible", "score": 0.8},
+      {"title": "13 Tzameti", "score": 0.8},
+      {"title": "Anthony Zimmer", "score": 0.8},
+      {"title": "Anything for Her", "score": 0.8},
+      {"title": "36th Precinct", "score": 0.7},
+      {"title": "High Tension", "score": 0.7}
+    ]
+  },
+  {
+    "query": "movies directed by Christopher Nolan",
+    "notes": "Pure-filter path (no semantic content) — should sort by weighted rating. All 10 Nolan feature films are present in dataset.",
+    "relevant": [
+      {"title": "The Dark Knight", "score": 1.0},
+      {"title": "Inception", "score": 1.0},
+      {"title": "Interstellar", "score": 1.0},
+      {"title": "Memento", "score": 1.0},
+      {"title": "The Prestige", "score": 1.0},
+      {"title": "The Dark Knight Rises", "score": 1.0},
+      {"title": "Batman Begins", "score": 1.0},
+      {"title": "Dunkirk", "score": 1.0},
+      {"title": "Insomnia", "score": 1.0},
+      {"title": "Following", "score": 1.0}
+    ]
+  },
+  {
+    "query": "a cozy rainy-day Studio Ghibli movie",
+    "notes": "Studio not a filter field — relies on semantic + keywords. All Ghibli titles below are in dataset.",
+    "relevant": [
+      {"title": "My Neighbor Totoro", "score": 1.0},
+      {"title": "Kiki's Delivery Service", "score": 1.0},
+      {"title": "Spirited Away", "score": 1.0},
+      {"title": "Howl's Moving Castle", "score": 0.8},
+      {"title": "Whisper of the Heart", "score": 0.8},
+      {"title": "Ponyo", "score": 0.8},
+      {"title": "Castle in the Sky", "score": 0.8},
+      {"title": "Porco Rosso", "score": 0.8},
+      {"title": "The Secret World of Arrietty", "score": 0.8},
+      {"title": "From Up on Poppy Hill", "score": 0.7},
+      {"title": "Only Yesterday", "score": 0.5},
+      {"title": "Princess Mononoke", "score": 0.5}
+    ]
+  },
+  {
+    "query": "a slow-burn psychological horror",
+    "notes": "Pure mood/tone — tests semantic search without strong filter signal. All titles confirmed in dataset.",
+    "relevant": [
+      {"title": "The Witch", "score": 1.0},
+      {"title": "It Follows", "score": 1.0},
+      {"title": "The Babadook", "score": 1.0},
+      {"title": "Under the Skin", "score": 1.0},
+      {"title": "The Others", "score": 1.0},
+      {"title": "Rosemary's Baby", "score": 0.8},
+      {"title": "The Shining", "score": 0.8},
+      {"title": "Let the Right One In", "score": 0.8},
+      {"title": "The Sixth Sense", "score": 0.7},
+      {"title": "Black Swan", "score": 0.7},
+      {"title": "Get Out", "score": 0.7}
+    ]
+  }
+]

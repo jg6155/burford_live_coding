@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie Recommender</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-hover: #1c2128;
+      --border: #30363d;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --accent: #f78166;
+      --accent-dim: rgba(247, 129, 102, .15);
+      --gold: #e3b341;
+      --green: #3fb950;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* ---- Layout ---- */
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    header p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      font-size: .95rem;
+    }
+
+    /* ---- Search ---- */
+    .search-box {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 16px 56px 16px 20px;
+      font-size: 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    .search-box button {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity .2s;
+    }
+
+    .search-box button:hover { opacity: .85; }
+    .search-box button:disabled { opacity: .4; cursor: not-allowed; }
+
+    .search-box button svg { width: 20px; height: 20px; }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      font-size: .85rem;
+      color: var(--text-muted);
+    }
+
+    .options-row label { display: flex; align-items: center; gap: 6px; }
+
+    .options-row select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 4px 8px;
+      font-size: .85rem;
+      outline: none;
+    }
+
+    /* ---- Status bar ---- */
+    .status {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-muted);
+      font-size: .9rem;
+      display: none;
+    }
+
+    .status.visible { display: block; }
+
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Error ---- */
+    .error-banner {
+      background: rgba(248, 81, 73, .12);
+      border: 1px solid rgba(248, 81, 73, .4);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: .9rem;
+      color: #f85149;
+      display: none;
+    }
+
+    .error-banner.visible { display: block; }
+
+    /* ---- Parsed query ---- */
+    .parsed-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 28px;
+      display: none;
+    }
+
+    .parsed-section.visible { display: block; }
+
+    .parsed-section h3 {
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .parsed-semantic {
+      font-style: italic;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .tag {
+      display: inline-block;
+      background: var(--accent-dim);
+      color: var(--accent);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 500;
+    }
+
+    .tag.filter {
+      background: rgba(56, 139, 253, .12);
+      color: #58a6ff;
+    }
+
+    /* ---- Results ---- */
+    .results-heading {
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .results-heading.visible { display: block; }
+
+    .movie-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .movie-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      transition: border-color .2s, transform .15s;
+    }
+
+    .movie-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .movie-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .movie-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .movie-score {
+      flex-shrink: 0;
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: .82rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+    }
+
+    .movie-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      font-size: .85rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .movie-meta .star { color: var(--gold); }
+
+    .movie-overview {
+      font-size: .9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .movie-tagline {
+      font-style: italic;
+      color: var(--text);
+      font-size: .88rem;
+      margin-bottom: 6px;
+    }
+
+    .movie-genres { margin-top: 10px; }
+
+    .movie-genres .tag {
+      background: rgba(63, 185, 80, .1);
+      color: var(--green);
+    }
+
+    /* ---- Parsed sub-sections ---- */
+    .parsed-block + .parsed-block { margin-top: 14px; }
+
+    .parsed-empty {
+      color: var(--text-muted);
+      font-size: .88rem;
+    }
+
+    /* ---- Explanation ---- */
+    .explain-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: border-color 0.2s, color 0.2s;
+      margin-bottom: 14px;
+    }
+    .explain-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .explain-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .explain-panel {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, .02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .82rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .explain-panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; }
+    .explain-panel dt { color: var(--text-muted); white-space: nowrap; }
+    .explain-panel dd { color: var(--text); }
+    .explain-panel .tie-note { color: var(--gold); font-size: .78rem; margin-left: 6px; }
+    .explain-panel[hidden] { display: none; }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 520px) {
+      .app { padding: 28px 16px 60px; }
+      header h1 { font-size: 1.5rem; }
+      .movie-top { flex-direction: column; gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Movie <span>Recommender</span></h1>
+      <p>Describe the kind of movie you're in the mood for</p>
+    </header>
+
+    <form id="search-form">
+      <div class="search-box">
+        <input
+          id="query"
+          type="text"
+          placeholder="e.g. a mind-bending sci-fi like Inception"
+          autocomplete="off"
+          autofocus
+        />
+        <button type="submit" id="submit-btn" aria-label="Search">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+      <div class="options-row">
+        <label>
+          Results
+          <select id="k-select">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+          </select>
+        </label>
+      </div>
+    </form>
+
+    <div class="error-banner" id="error"></div>
+    <div class="status" id="status"><span class="spinner"></span>Finding movies&hellip;</div>
+
+    <div class="parsed-section" id="parsed"></div>
+    <div class="results-heading" id="results-heading"></div>
+    <button id="explain-all-btn" class="explain-btn" hidden>Explain matches</button>
+    <div class="movie-list" id="results"></div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8000';
+
+    const form         = document.getElementById('search-form');
+    const queryEl      = document.getElementById('query');
+    const kSelect      = document.getElementById('k-select');
+    const submitBtn    = document.getElementById('submit-btn');
+    const statusEl     = document.getElementById('status');
+    const errorEl      = document.getElementById('error');
+    const parsedEl     = document.getElementById('parsed');
+    const headingEl    = document.getElementById('results-heading');
+    const resultsEl    = document.getElementById('results');
+    const explainAllBtn = document.getElementById('explain-all-btn');
+
+    let currentResults = [];
+    let explainShown = false;
+
+    function show(el) { el.classList.add('visible'); }
+    function hide(el) { el.classList.remove('visible'); }
+
+    function clearResults() {
+      hide(errorEl); hide(statusEl); hide(parsedEl);
+      hide(headingEl);
+      resultsEl.innerHTML = '';
+      explainAllBtn.hidden = true;
+      explainAllBtn.textContent = 'Explain matches';
+      explainShown = false;
+      currentResults = [];
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const query = queryEl.value.trim();
+      if (!query) return;
+
+      clearResults();
+      show(statusEl);
+      submitBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/api/recommend`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, k: parseInt(kSelect.value) }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || `Server returned ${res.status}`);
+        }
+
+        currentResults = data.results || [];
+        renderParsed(data.parsed);
+        renderResults(currentResults);
+
+      } catch (err) {
+        errorEl.textContent = err.message;
+        show(errorEl);
+      } finally {
+        hide(statusEl);
+        submitBtn.disabled = false;
+      }
+    });
+
+    function renderParsed(parsed) {
+      if (!parsed) return;
+
+      // ---- Filters applied (blue chips) ----
+      const filterTags = [];
+      const f = parsed.hard_filters;
+      if (f.director) filterTags.push(`<span class="tag filter">Director: ${esc(f.director)}</span>`);
+      f.cast_includes.forEach(c => filterTags.push(`<span class="tag filter">Cast: ${esc(c)}</span>`));
+      if (f.year_min && f.year_max) filterTags.push(`<span class="tag filter">${f.year_min}–${f.year_max}</span>`);
+      else if (f.year_min) filterTags.push(`<span class="tag filter">From ${f.year_min}</span>`);
+      else if (f.year_max) filterTags.push(`<span class="tag filter">Until ${f.year_max}</span>`);
+      if (f.runtime_min) filterTags.push(`<span class="tag filter">≥ ${f.runtime_min} min</span>`);
+      if (f.runtime_max) filterTags.push(`<span class="tag filter">≤ ${f.runtime_max} min</span>`);
+      if (f.original_language) filterTags.push(`<span class="tag filter">Lang: ${esc(f.original_language)}</span>`);
+      f.genres_include.forEach(g => filterTags.push(`<span class="tag filter">${esc(g)}</span>`));
+      f.genres_exclude.forEach(g => filterTags.push(`<span class="tag filter">Not ${esc(g)}</span>`));
+
+      const filtersBlock = `
+        <div class="parsed-block">
+          <h3>Filters applied</h3>
+          ${filterTags.length
+            ? `<div class="tags">${filterTags.join('')}</div>`
+            : `<p class="parsed-empty">No hard filters applied</p>`}
+        </div>`;
+
+      // ---- Searched semantically for ----
+      const anchorTags = [];
+      parsed.positive_title_anchors.forEach(t =>
+        anchorTags.push(`<span class="tag">+ ${esc(t)}</span>`)
+      );
+      parsed.negative_title_anchors.forEach(t =>
+        anchorTags.push(`<span class="tag">- ${esc(t)}</span>`)
+      );
+
+      const semanticHasContent = parsed.semantic_query && parsed.semantic_query.trim();
+      const semanticBlock = `
+        <div class="parsed-block">
+          <h3>Searched semantically for</h3>
+          ${semanticHasContent
+            ? `<p class="parsed-semantic">"${esc(parsed.semantic_query)}"</p>`
+            : `<p class="parsed-empty">Sorted by rating (no semantic search)</p>`}
+          ${anchorTags.length ? `<div class="tags">${anchorTags.join('')}</div>` : ''}
+        </div>`;
+
+      parsedEl.innerHTML = filtersBlock + semanticBlock;
+      show(parsedEl);
+    }
+
+    function renderResults(results) {
+      if (!results || !results.length) return;
+
+      headingEl.textContent = `${results.length} Recommendation${results.length > 1 ? 's' : ''}`;
+      show(headingEl);
+
+      resultsEl.innerHTML = results.map((m, i) => `
+        <div class="movie-card">
+          <div class="movie-top">
+            <div class="movie-title">${i + 1}. ${esc(m.title)}</div>
+            <div class="movie-score">${(m.score * 100).toFixed(0)}% match</div>
+          </div>
+          <div class="movie-meta">
+            <span>${m.release_year || '—'}</span>
+            <span>${m.runtime ? Math.round(m.runtime) + ' min' : ''}</span>
+            <span>${m.director ? 'Dir. ' + esc(m.director) : ''}</span>
+            <span><span class="star">&#9733;</span> ${m.vote_average?.toFixed(1) ?? '—'}</span>
+          </div>
+          ${m.tagline ? `<div class="movie-tagline">"${esc(m.tagline)}"</div>` : ''}
+          <div class="movie-overview">${esc(m.overview || '')}</div>
+          ${m.genres?.length ? `
+            <div class="movie-genres tags">
+              ${m.genres.map(g => `<span class="tag">${esc(g)}</span>`).join('')}
+            </div>` : ''}
+          ${m.top_cast?.length ? `
+            <div class="movie-meta" style="margin-top:8px">
+              <span>${m.top_cast.map(esc).join(', ')}</span>
+            </div>` : ''}
+          <div class="explain-panel" hidden></div>
+        </div>
+      `).join('');
+
+      explainAllBtn.hidden = false;
+    }
+
+    explainAllBtn.addEventListener('click', () => {
+      const panels = resultsEl.querySelectorAll('.explain-panel');
+      if (!explainShown) {
+        panels.forEach((panel, i) => {
+          panel.innerHTML = renderExplanation(currentResults[i]);
+          panel.hidden = false;
+        });
+        explainAllBtn.textContent = 'Hide explanations';
+        explainShown = true;
+      } else {
+        panels.forEach(panel => { panel.hidden = true; });
+        explainAllBtn.textContent = 'Explain matches';
+        explainShown = false;
+      }
+    });
+
+    function renderExplanation(movie) {
+      const s = movie?.match_signals;
+      if (!s) return `<p class="parsed-empty">No match signals available.</p>`;
+
+      const rows = [];
+
+      if (s.filters_matched && s.filters_matched.length) {
+        rows.push(['Matched filters', s.filters_matched.map(esc).join(', ')]);
+      }
+
+      if (s.ranking_mode === 'pure_filter') {
+        rows.push([
+          'Ranked by',
+          `Weighted rating ${s.weighted_rating.toFixed(2)} <span class="parsed-empty">(no semantic search)</span>`,
+        ]);
+      } else {
+        rows.push([
+          'Semantic similarity',
+          `${s.cosine_similarity.toFixed(3)} <span class="parsed-empty">(raw cosine)</span>`,
+        ]);
+
+        if (s.anchors_blended && s.anchors_blended.length) {
+          rows.push([
+            'Blended with anchors',
+            s.anchors_blended.map(esc).join(', '),
+          ]);
+        }
+
+        const tieNote = s.tie_broken_by_rating
+          ? `<span class="tie-note">— tie-broken by rating ${s.weighted_rating.toFixed(2)}</span>`
+          : '';
+        rows.push([
+          'Rating boost',
+          `+${s.rating_boost.toFixed(3)} ${tieNote}`,
+        ]);
+      }
+
+      const dl = rows
+        .map(([label, val]) => `<dt>${esc(label)}</dt><dd>${val}</dd>`)
+        .join('');
+      return `<dl>${dl}</dl>`;
+    }
+
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>

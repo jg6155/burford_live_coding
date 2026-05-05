@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS
+.DS_Store
+
+# Generated index (rebuilt by indexer.py)
+cache/
+
+# Raw dataset (download separately from Kaggle TMDB Movies dataset)
+# Keep the directory tracked via .gitkeep so users know where to drop the CSVs.
+movie_data/*
+!movie_data/.gitkeep
